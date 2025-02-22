@@ -10,42 +10,36 @@ import { useState } from "react";
 import * as Icon from "react-bootstrap-icons";
 
 // React Bootstrap
-import { Button, Container, FloatingLabel, Form } from "react-bootstrap";
+import { Button, Container, FloatingLabel, Form, Spinner } from "react-bootstrap";
 
 // React Router Dom
 import { useNavigate } from "react-router-dom";
-
-// Assets
-import Loading from "../../../Assets/loading_white.svg";
 
 // Sweet Alert
 import Swal from "sweetalert2";
 
 const PageLogin = () => {
     const navigate = useNavigate();
+    
+    const [isLoading, setIsLoading] = useState(false);
 
     const [nipValue, setNipValue] = useState("");
     const [passwordValue, setPasswordValue] = useState("");
-    const [isLoading, setIsLoading] = useState(false);
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
+        e.preventDefault(); if (isLoading) return 1;
 
         if (nipValue === "" || nipValue.length < 18 || nipValue === null || nipValue === undefined) {
             return Swal.fire({
                 title: "Opss!",
                 text: "NIP is required or NIP must be 18 digits!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                icon: "error"
             });
-        } else if (passwordValue === "" || passwordValue.length < 5 || passwordValue === null || passwordValue === undefined) {
+        } else if (passwordValue === "" || passwordValue.length < 8 || passwordValue === null || passwordValue === undefined) {
             return Swal.fire({
                 title: "Opss!",
-                text: "Password is required or Password must be 5 digits!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                text: "Password is required or Password must be 8 digits!",
+                icon: "error"
             });
         }
 
@@ -60,14 +54,7 @@ const PageLogin = () => {
             setIsLoading(false);
 
             localStorage.setItem("accessToken", res.data.accessToken);
-            localStorage.setItem("id", res.data.user.id.toString());
-            localStorage.setItem("user_nama", res.data.user.nama);
-            localStorage.setItem("user_nip", res.data.user.nip);
-            localStorage.setItem("user_mata_pelajaran", res.data.user.mata_pelajaran);
-            localStorage.setItem("user_sekolah", res.data.user.sekolah);
-            localStorage.setItem("user_foto_profil", res.data.user.foto_profil);
-            localStorage.setItem("user_created_at", res.data.user.created_at);
-            localStorage.setItem("user_updated_at", res.data.user.updated_at);
+            localStorage.setItem("users", JSON.stringify(res.data.data));
 
             return navigate("/dashboard");
         }).catch((err) => {
@@ -75,27 +62,21 @@ const PageLogin = () => {
 
             if (err.response.status === 401) { 
                 return Swal.fire({
-                    title: "Opss!",
-                    text: err.response.data.message,
-                    icon: "error",
-                    showCancelButton: false,
-                    confirmButtonText: "Oke",
+                    title: "Oops!",
+                    text: err?.response?.data?.message,
+                    icon: "error"
                 });
             } else if (err.response.status === 422) {
                 return Swal.fire({
-                    title: err.response.data.message,
-                    text: err.response.data.errors.nip || err.response.data.errors.password,
-                    icon: "error",
-                    showCancelButton: false,
-                    confirmButtonText: "Oke",
+                    title: "Oops!",
+                    text: err?.response?.data?.errors?.nip || err?.response?.data?.errors?.password,
+                    icon: "error"
                 });
             } else {
                 return Swal.fire({
-                    title: "Opss!",
-                    text: "Internal Server Error. Please contact the development team!",
-                    icon: "error",
-                    showCancelButton: false,
-                    confirmButtonText: "Oke",
+                    title: "Oops!",
+                    text: "Something went wrong, please try again later.",
+                    icon: "error"
                 });
             }
         });
@@ -107,19 +88,15 @@ const PageLogin = () => {
             <Container className="d-flex flex-column align-items-center justify-content-center">
                 <Icon.Journal size={100} color="#2099FF" />
                 <form method="POST" onSubmit={handleSubmit}>
-                    <FloatingLabel controlId="floatingInput" label="NIP">
+                    <FloatingLabel controlId="floatingInput" label="Nomor Induk Pegawai">
                         <Form.Control type="number" placeholder="123456789012345678" onChange={(e) => setNipValue(e.target.value)} />
                     </FloatingLabel>
                     <FloatingLabel controlId="floatingPassword" label="Password">
                         <Form.Control type="password" placeholder="Password" onChange={(e) => setPasswordValue(e.target.value)} />
                     </FloatingLabel>
-                    <Button type="submit" disabled={isLoading}>{isLoading ? <img src={Loading} alt="" width={20} /> : null} Masuk</Button>
+                    <Button type="submit" disabled={isLoading}>{isLoading && <Spinner animation="border" size="sm" className="me-2" />}Masuk</Button>
                 </form>
-                <p className="text-register">Tidak punya akun?{" "}
-                    <span className="text-primary" onClick={() => navigate("/user/register")}>
-                        Buat akun
-                    </span>
-                </p>
+                <p className="text-register">Tidak punya akun?{" "}<span className="text-primary" onClick={() => navigate("/user/register")}>Buat akun</span></p>
             </Container>
         </section>
     );
