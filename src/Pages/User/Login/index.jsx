@@ -10,7 +10,7 @@ import { useState } from "react";
 import * as Icon from "react-bootstrap-icons";
 
 // React Bootstrap
-import { Button, Container, FloatingLabel, Form, Spinner } from "react-bootstrap";
+import { Container, Form, Button, InputGroup, Spinner } from "react-bootstrap";
 
 // React Router Dom
 import { useNavigate } from "react-router-dom";
@@ -25,6 +25,7 @@ const PageLogin = () => {
 
     const [nipValue, setNipValue] = useState("");
     const [passwordValue, setPasswordValue] = useState("");
+    const [passwordShow, setPasswordShow] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault(); if (isLoading) return 1;
@@ -88,12 +89,19 @@ const PageLogin = () => {
             <Container className="d-flex flex-column align-items-center justify-content-center">
                 <Icon.Journal size={100} color="#2099FF" />
                 <form method="POST" onSubmit={handleSubmit}>
-                    <FloatingLabel controlId="floatingInput" label="Nomor Induk Pegawai">
-                        <Form.Control type="number" placeholder="123456789012345678" onChange={(e) => setNipValue(e.target.value)} />
-                    </FloatingLabel>
-                    <FloatingLabel controlId="floatingPassword" label="Password">
-                        <Form.Control type="password" placeholder="Password" onChange={(e) => setPasswordValue(e.target.value)} />
-                    </FloatingLabel>
+                <Form.Label htmlFor="nip">Nomor Induk Pegawai</Form.Label>
+                    <InputGroup className="mb-3">
+                        <Form.Control id="nip" type="number" placeholder="Masukkan Nomor Induk Pegawai Anda" onChange={(e) => setNipValue(e.target.value)} />
+                    </InputGroup>
+
+                    <Form.Label htmlFor="password">Password</Form.Label>
+                    <InputGroup className="mb-4">
+                        <Form.Control id="password" type={passwordShow ? "text" : "password"} placeholder="Masukkan password Anda" onChange={(e) => setPasswordValue(e.target.value)} />
+                        <InputGroup.Text onClick={() => setPasswordShow(!passwordShow)} style={{ cursor: "pointer" }}>
+                            {passwordShow ? <Icon.EyeFill /> : <Icon.EyeSlashFill />}
+                        </InputGroup.Text>
+                    </InputGroup>
+
                     <Button type="submit" disabled={isLoading}>{isLoading && <Spinner animation="border" size="sm" className="me-2" />}Masuk</Button>
                 </form>
                 <p className="text-register">Tidak punya akun?{" "}<span className="text-primary" onClick={() => navigate("/user/register")}>Buat akun</span></p>

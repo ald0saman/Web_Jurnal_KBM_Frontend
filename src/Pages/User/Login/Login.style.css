@@ -14,10 +14,6 @@ section.login .container form {
   margin-top: 50px;
 }
 
-section.login .container form .form-control {
-  margin-bottom: 10px;
-}
-
 section.login .container form button {
   width: 100%;
   margin-top: 10px;
