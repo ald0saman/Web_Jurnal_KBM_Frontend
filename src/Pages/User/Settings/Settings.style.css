@@ -30,6 +30,8 @@ section.settings .container .profile .image img {
     height: 150px;
     border-radius: 100%;
     border: 5px solid #2099ff;
+    object-fit: cover;
+    object-position: top center;
 }
 
 section.settings .container form button {
