@@ -48,7 +48,7 @@ const PageLihatJurnal = () => {
         axios.defaults.headers.common["Authorization"] = `Bearer ${localStorage.getItem("accessToken")}`;
         axios.defaults.headers.common["Accept"] = "application/json";
         axios.get(`${process.env.REACT_APP_API_URL}/api/jurnal/index/${JSON.parse(localStorage.getItem("users"))['nip']}/${localStorage.getItem("lihat_jurnal_month") || new Date().getMonth() + 1}/${localStorage.getItem("lihat_jurnal_years") || new Date().getFullYear()}`).then((res) => {
-            setJurnalData(res.data.jurnal);
+            setJurnalData(res.data.data);
         }).catch(() => {
             setJurnalData([]);
         })
