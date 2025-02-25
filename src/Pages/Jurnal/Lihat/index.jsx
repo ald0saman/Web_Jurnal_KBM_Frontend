@@ -1,13 +1,10 @@
 import "./Lihat.style.css";
 
-// Assets
-import Loading from "../../../Assets/loading_white.svg";
-
 // React
 import { useEffect, useState } from "react";
 
 // React Bootstrap
-import { Container, Form, Button } from 'react-bootstrap'
+import { Container, Form, Button, Spinner } from 'react-bootstrap'
 
 // Date FNS
 import { format } from 'date-fns';
@@ -28,10 +25,18 @@ const PageLihatJurnal = () => {
     const [isPageLoading, setIsPageLoading] = useState(true);
     const [isPageUpdate, setIsPageUpdate] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    
+    const [accessToken, setAccessToken] = useState([]);
+    const [accountData, setAccountData] = useState([]);
+
     const [jurnalData, setJurnalData] = useState([]);
 
     useEffect(() => {
         if (!localStorage.getItem("accessToken")) return navigate("/user/login");
+
+        setAccessToken(localStorage.getItem("accessToken"));
+        setAccountData(JSON.parse(localStorage.getItem("users")));
+
         axios.defaults.headers.common['Authorization'] = `Bearer ${localStorage.getItem('accessToken')}`;
         axios.defaults.headers.common['Accept'] = 'application/json';
         axios.get(`${process.env.REACT_APP_API_URL}/api/user`).then(() => {
@@ -40,22 +45,12 @@ const PageLihatJurnal = () => {
             return navigate("/user/login");
         })
 
-        const today = new Date();  
-        const month = today.getMonth() + 1;    
-        const years = today.getFullYear();
-
         axios.defaults.headers.common["Authorization"] = `Bearer ${localStorage.getItem("accessToken")}`;
         axios.defaults.headers.common["Accept"] = "application/json";
-        axios.get(`${process.env.REACT_APP_API_URL}/api/jurnal/index/${localStorage.getItem("user_nip")}/${localStorage.getItem("lihat_jurnal_month") || month}/${localStorage.getItem("lihat_jurnal_years") || years}`).then((res) => {
+        axios.get(`${process.env.REACT_APP_API_URL}/api/jurnal/index/${JSON.parse(localStorage.getItem("users"))['nip']}/${localStorage.getItem("lihat_jurnal_month") || new Date().getMonth() + 1}/${localStorage.getItem("lihat_jurnal_years") || new Date().getFullYear()}`).then((res) => {
             setJurnalData(res.data.jurnal);
         }).catch(() => {
-            Swal.fire({
-                title: "Opss!",
-                text: "Internal Server Error. Please contact the development team!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
-            });
+            setJurnalData([]);
         })
 
         setIsPageUpdate(false);
@@ -74,45 +69,41 @@ const PageLihatJurnal = () => {
 
     const handleJurnalDelete = (id) => {
         Swal.fire({
-            title: `Are you sure you want to delete this journal? (ID: ${id})`,
+            title: `Are you sure you want to delete this journal?`,
             icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Yes",
+            showCancelButton: true
         }).then((r) => {
             if (r.isConfirmed) {
                 setIsLoading(true);
-
-                axios.defaults.headers.common["Authorization"] = `Bearer ${localStorage.getItem("accessToken")}`;
+                // 
+                axios.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
                 axios.defaults.headers.common["Accept"] = "application/json";
-                axios.delete(`${process.env.REACT_APP_API_URL}/api/jurnal/destroy/${id}`).then(() => {
+                axios.delete(`${process.env.REACT_APP_API_URL}/api/jurnal/destroy/${id}`).then((res) => {
                     setIsLoading(false);
+                    // 
                     setIsPageUpdate(true);
-                    
+                    // 
                     return Swal.fire({
                         title: "Success!",
                         text: "Jurnal has been deleted successfully.",
-                        icon: "success",
-                        showCancelButton: false,
-                        confirmButtonText: "Oke",
+                        icon: "success"
                     })
                 }).catch((err) => {
                     setIsLoading(false);
-                    
-                    if (err.response.status === 404) {
+                    // 
+                    setIsPageUpdate(true);
+                    // 
+                    if (err?.response?.status === 404) {
                         return Swal.fire({
                             title: "Opss!",
                             text: err.response.data.message,
-                            icon: "error",
-                            showCancelButton: false,
-                            confirmButtonText: "Oke",
+                            icon: "error"
                         })
                     } else {
                         return Swal.fire({
-                            title: "Opss!",
-                            text: "Internal Server Error. Please contact the development team!",
-                            icon: "error",
-                            showCancelButton: false,
-                            confirmButtonText: "Oke",
+                            title: "Oops!",
+                            text: "Something went wrong, please try again later.",
+                            icon: "error"
                         });
                     }
                 })
@@ -177,7 +168,7 @@ const PageLihatJurnal = () => {
                             <img src={`${process.env.REACT_APP_API_URL}/storage/activity-photos/${item.foto_kegiatan}`} alt="" />
                             <div className="jurnal-card-footer">
                                 <Button variant="primary" onClick={() => navigate(`/jurnal/edit/${item.id}`)}>Edit</Button>
-                                <Button variant="danger" onClick={() => handleJurnalDelete(item.id)} disabled={isLoading}>{isLoading ? <img src={Loading} alt="" width={20} /> : null} Delete</Button>
+                                <Button variant="danger" onClick={() => handleJurnalDelete(item.id)} disabled={isLoading}>{isLoading && <Spinner animation="border" size="sm" className="me-2" />}Delete</Button>
                             </div>
                         </div>
                     ))}
