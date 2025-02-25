@@ -1,13 +1,10 @@
 import "./Edit.style.css";
 
-// Assets
-import Loading from "../../../Assets/loading_white.svg";
-
 // React
 import React, { useEffect, useState } from "react";
 
 // React Bootstrap
-import { Button, Container, Form, InputGroup } from "react-bootstrap";
+import { Button, Container, Form, InputGroup, Spinner } from "react-bootstrap";
 
 // Axios
 import axios from "axios";
@@ -19,11 +16,16 @@ import { useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 
 const PageEditJurnal = () => {
-    const navigate = useNavigate();
     const { id } = useParams();
+
+    const navigate = useNavigate();
 
     const [isPageLoading, setIsPageLoading] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
+    
+    const [accessToken, setAccessToken] = useState([]);
+    const [accountData, setAccountData] = useState([]);
+
     const [hariTanggalValue, setHariTanggalValue] = useState("");
     const [jamPelajaranValue, setJamPelajaranValue] = useState("");
     const [kelasValue, setKelasValue] = useState("");
@@ -37,19 +39,17 @@ const PageEditJurnal = () => {
     const [fotoKegiatanFile, setFotoKegiatanFile] = useState(null);
     const [fotoKegiatanPreview, setFotoKegiatanPreview] = useState(null);
 
-    const returnFixedValue = (value) => {
-        if (value === "null" || value === "undefined") {
-            return "";
-        } else {
-            return value;
-        }
-    }
-
     useEffect(() => {
         if (!localStorage.getItem("accessToken")) return navigate("/user/login");
+
+        setAccessToken(localStorage.getItem("accessToken"));
+        setAccountData(JSON.parse(localStorage.getItem("users")));
+
         axios.defaults.headers.common['Authorization'] = `Bearer ${localStorage.getItem('accessToken')}`;
         axios.defaults.headers.common['Accept'] = 'application/json';
-        axios.get(`${process.env.REACT_APP_API_URL}/api/user`).then(() => {}).catch(() => {
+        axios.get(`${process.env.REACT_APP_API_URL}/api/user`).then(() => {
+            // setIsPageLoading(false);
+        }).catch(() => {
             return navigate("/user/login");
         })
         
@@ -57,6 +57,7 @@ const PageEditJurnal = () => {
         axios.defaults.headers.common['Accept'] = 'application/json';
         axios.get(`${process.env.REACT_APP_API_URL}/api/jurnal/show/${id}`).then((res) => {
             const kehadiranArray = res.data.jurnal.kehadiran.split(" ");
+            // 
             setHariTanggalValue(res.data.jurnal.hari_tanggal);
             setJamPelajaranValue(res.data.jurnal.jam_pembelajaran);
             setKelasValue(res.data.jurnal.kelas);
@@ -65,18 +66,25 @@ const PageEditJurnal = () => {
             setSiswaSakitValue(kehadiranArray[5]);
             setSiswaIzinValue(kehadiranArray[7]);
             setUraianKegiatanValue(res.data.jurnal.uraian_kegiatan);
-            setMateriValue(returnFixedValue(res.data.jurnal.materi));
-            setTujuanPembelajaranValue(returnFixedValue(res.data.jurnal.tujuan_pembelajaran));
+            setMateriValue(res.data.jurnal.materi || "");
+            setTujuanPembelajaranValue(res.data.jurnal.tujuan_pembelajaran || "");
             setFotoKegiatanPreview(process.env.REACT_APP_API_URL + "/storage/activity-photos/" + res.data.jurnal.foto_kegiatan);
+            // 
             setIsPageLoading(false);
         }).catch(() => {
-            Swal.fire({
-                title: "Opss!",
-                text: "Internal Server Error. Please contact the development team!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
-            });
+            setHariTanggalValue("");
+            setJamPelajaranValue("");
+            setKelasValue("");
+            setSiswaHadirValue("");
+            setSiswaTanpaKabarValue("");
+            setSiswaSakitValue("");
+            setSiswaIzinValue("");
+            setUraianKegiatanValue("");
+            setMateriValue("");
+            setTujuanPembelajaranValue("");
+            setFotoKegiatanPreview(null);
+            // 
+            // setIsPageLoading(false);
         })
     }, [navigate, id]);
 
@@ -89,94 +97,74 @@ const PageEditJurnal = () => {
     };
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
+        e.preventDefault(); if (isLoading) return 1;
 
         if (hariTanggalValue === "" || hariTanggalValue.length === 0 || hariTanggalValue === null || hariTanggalValue === undefined) {
             return Swal.fire({
                 title: "Opss!",
                 text: "Hari / Tanggal is required!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                icon: "error"
             });
         } else if (jamPelajaranValue === "" || jamPelajaranValue.length === 0 || jamPelajaranValue === null || jamPelajaranValue === undefined) {
             return Swal.fire({
                 title: "Opss!",
                 text: "Jam Pelajaran is required!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                icon: "error"
             });
         } else if (kelasValue === "" || kelasValue.length === 0 || kelasValue === null || kelasValue === undefined) {
             return Swal.fire({
                 title: "Opss!",
                 text: "Kelas is required!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                icon: "error"
             });
         } else if (siswaHadirValue === "" || siswaHadirValue.length === 0 || siswaHadirValue === null || siswaHadirValue === undefined) {
             return Swal.fire({
                 title: "Opss!",
                 text: "Siswa Hadir is required!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                icon: "error"
             });
         } else if (siswaTanpaKabarValue === "" || siswaTanpaKabarValue.length === 0 || siswaTanpaKabarValue === null || siswaTanpaKabarValue === undefined) {
             return Swal.fire({
                 title: "Opss!",
                 text: "Siswa Tanpa Kabar is required!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                icon: "error"
             });
         } else if (siswaSakitValue === "" || siswaSakitValue.length === 0 || siswaSakitValue === null || siswaSakitValue === undefined) {
             return Swal.fire({
                 title: "Opss!",
                 text: "Siswa Sakit is required!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                icon: "error"
             });
         } else if (siswaIzinValue === "" || siswaIzinValue.length === 0 || siswaIzinValue === null || siswaIzinValue === undefined) {
             return Swal.fire({
                 title: "Opss!",
                 text: "Siswa Izin is required!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                icon: "error"
             });
         } else if (uraianKegiatanValue === "" || uraianKegiatanValue.length === 0 || uraianKegiatanValue === null || uraianKegiatanValue === undefined) {
             return Swal.fire({
                 title: "Opss!",
                 text: "Uraian Kegiatan is required!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                icon: "error"
             });
         } /* else if (fotoKegiatanFile === "" || fotoKegiatanFile === 0 || fotoKegiatanFile === null || fotoKegiatanFile === undefined) {
             return Swal.fire({
                 title: "Opss!",
                 text: "Foto Kegiatan is required!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                icon: "error"
             });
         } */ else if (fotoKegiatanFile && !fotoKegiatanFile.type.includes("image")) {
             return Swal.fire({
                 title: "Opss!",
                 text: "Foto Kegiatan: Only image files are allowed!",
-                icon: "error",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                icon: "error"
             });
         }
 
         setIsLoading(true);
 
         const formData = new FormData();
-        formData.append("nip", localStorage.getItem("user_nip"));
+        formData.append("nip", accountData.nip);
         formData.append("hari_tanggal", hariTanggalValue);
         formData.append("jam_pembelajaran", jamPelajaranValue);
         formData.append("kelas", kelasValue);
@@ -186,44 +174,36 @@ const PageEditJurnal = () => {
         if (tujuanPembelajaranValue) formData.append("tujuan_pembelajaran", tujuanPembelajaranValue);
         if (fotoKegiatanFile) formData.append("foto_kegiatan", fotoKegiatanFile);
 
-        axios.defaults.headers.common["Authorization"] = `Bearer ${localStorage.getItem("accessToken")}`;
+        axios.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
         axios.defaults.headers.common["Accept"] = "application/json";
         await axios.post(`${process.env.REACT_APP_API_URL}/api/jurnal/update/${id}`, formData).then((res) => {
             setIsLoading(false);
-
+            // 
             return Swal.fire({
                 title: "Success!",
                 text: "Jurnal has been updated successfully.",
-                icon: "success",
-                showCancelButton: false,
-                confirmButtonText: "Oke",
+                icon: "success"
             }).then(() => navigate("/jurnal/lihat"));          
         }).catch((err) => {
             setIsLoading(false);
-
-            if (err.response.status === 422) {
+            // 
+            if (err?.response?.status === 422) {
                 return Swal.fire({
-                    title: err.response.data.message,
+                    title: "Oops!",
                     text: err.response.data.errors.nip || err.response.data.errors.hari_tanggal || err.response.data.errors.jam_pembelajaran || err.response.data.errors.kelas || err.response.data.errors.kehadiran || err.response.data.errors.uraian_kegiatan || err.response.data.errors.materi || err.response.data.errors.tujuan_pembelajaran || err.response.data.errors.foto_kegiatan,
-                    icon: "error",
-                    showCancelButton: false,
-                    confirmButtonText: "Oke",
+                    icon: "error"
                 });
-            } else if (err.response.status === 404) {
+            } else if (err?.response?.status === 404) {
                 return Swal.fire({
-                    title: "404",
+                    title: "Oops!",
                     text: err.response.data.message,
-                    icon: "error",
-                    showCancelButton: false,
-                    confirmButtonText: "Oke",
+                    icon: "error"
                 });
             } else {
                 return Swal.fire({
-                    title: "Opss!",
-                    text: "Internal Server Error. Please contact the development team!",
-                    icon: "error",
-                    showCancelButton: false,
-                    confirmButtonText: "Oke",
+                    title: "Oops!",
+                    text: "Something went wrong, please try again later.",
+                    icon: "error"
                 });
             }
         });
@@ -233,17 +213,17 @@ const PageEditJurnal = () => {
     if (!isPageLoading) return (
         <section id="edit-jurnal" className="edit-jurnal">
             <Container>
-                <h3 className="text-primary">Edit Jurnal ({id})</h3>
+                <h3 className="text-primary">Edit Jurnal</h3>
                 <form method="POST" onSubmit={handleSubmit}>
-                    <Form.Group className="mb-3" controlId="exampleForm.ControlInput">
+                    <Form.Group className="mb-3">
                         <Form.Label>Hari / Tanggal</Form.Label>
                         <Form.Control type="date" placeholder="Hari / Tanggal" value={hariTanggalValue} onChange={(e) => setHariTanggalValue(e.target.value)} />
                     </Form.Group>
-                    <Form.Group className="mb-3" controlId="exampleForm.ControlInput">
+                    <Form.Group className="mb-3">
                         <Form.Label>Jam Pembelajaran</Form.Label>
                         <Form.Control type="text" placeholder="Jam Pembelajaran" value={jamPelajaranValue} onChange={(e) => setJamPelajaranValue(e.target.value)}/>
                     </Form.Group>
-                    <Form.Group className="mb-3" controlId="exampleForm.ControlInput">
+                    <Form.Group className="mb-3">
                         <Form.Label>Kelas</Form.Label>
                         <Form.Control type="text" placeholder="Kelas" value={kelasValue} onChange={(e) => setKelasValue(e.target.value)} />
                     </Form.Group>
@@ -254,26 +234,26 @@ const PageEditJurnal = () => {
                         <Form.Control type="number" aria-label="Sakit" placeholder="Sakit" value={siswaSakitValue} onChange={(e) => setSiswaSakitValue(e.target.value)} />
                         <Form.Control type="number" aria-label="Izin" placeholder="Izin" value={siswaIzinValue} onChange={(e) => setSiswaIzinValue(e.target.value)}/>
                     </InputGroup>
-                    <Form.Group className="mb-3" controlId="exampleForm.ControlInput">
+                    <Form.Group className="mb-3">
                         <Form.Label>Uraian Kegiatan</Form.Label>
                         <Form.Control type="text" placeholder="Uraian Kegiatan" value={uraianKegiatanValue} onChange={(e) => setUraianKegiatanValue(e.target.value)}/>
                     </Form.Group>
-                    <Form.Group className="mb-3" controlId="exampleForm.ControlInput">
+                    <Form.Group className="mb-3">
                         <Form.Label>Materi</Form.Label>
                         <Form.Control type="text" placeholder="Materi" value={materiValue} onChange={(e) => setMateriValue(e.target.value)}/>
                     </Form.Group>
-                    <Form.Group className="mb-3" controlId="exampleForm.ControlInput">
+                    <Form.Group className="mb-3">
                         <Form.Label>Tujuan Pembelajaran</Form.Label>
                         <Form.Control type="text" placeholder="Tujuan Pembelajaran" value={tujuanPembelajaranValue} onChange={(e) => setTujuanPembelajaranValue(e.target.value)}/>
                     </Form.Group>
-                    <Form.Group className="mb-3" controlId="formFile">
+                    <Form.Group className="mb-3">
                         <Form.Label>Foto Kegiatan</Form.Label>
                         <Form.Control type="file" accept="image/*" onChange={handleFotoKegiatanChange} />
                     </Form.Group>
 
                     <img src={fotoKegiatanPreview} alt="" className="foto-kegiatan" />
 
-                    <Button type="submit" disabled={isLoading}>{isLoading ? <img src={Loading} alt="" width={20} /> : null} Submit</Button>
+                    <Button type="submit" disabled={isLoading}>{isLoading && <Spinner animation="border" size="sm" className="me-2" />}Edit</Button>
                 </form>
             </Container>
         </section>
