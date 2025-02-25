@@ -151,13 +151,13 @@ const PageBuatJurnal = () => {
         }).catch((err) => {
             setIsLoading(false);
             // 
-            if (err.response.status === 422) {
+            if (err?.response?.status === 422) {
                 return Swal.fire({
                     title: "Oops!",
                     text: err.response.data.errors.nip || err.response.data.errors.hari_tanggal || err.response.data.errors.jam_pembelajaran || err.response.data.errors.kelas || err.response.data.errors.kehadiran || err.response.data.errors.uraian_kegiatan || err.response.data.errors.materi || err.response.data.errors.tujuan_pembelajaran || err.response.data.errors.foto_kegiatan,
                     icon: "error"
                 });
-            } else if (err.response.status === 404) {
+            } else if (err?.response?.status === 404) {
                 return Swal.fire({
                     title: "Oops!",
                     text: err.response.data.message,
@@ -179,15 +179,15 @@ const PageBuatJurnal = () => {
             <Container className="d-flex flex-column">
                 <h3 className="text-primary">Buat Jurnal</h3>
                 <form method="POST" onSubmit={handleSubmit}>
-                    <Form.Group className="mb-3" controlId="exampleForm.ControlInput">
+                    <Form.Group className="mb-3">
                         <Form.Label>Hari / Tanggal</Form.Label>
                         <Form.Control type="date" placeholder="Hari / Tanggal" onChange={(e) => setHariTanggalValue(e.target.value)} />
                     </Form.Group>
-                    <Form.Group className="mb-3" controlId="exampleForm.ControlInput">
+                    <Form.Group className="mb-3">
                         <Form.Label>Jam Pembelajaran</Form.Label>
                         <Form.Control type="text" placeholder="Jam Pembelajaran" onChange={(e) => setJamPelajaranValue(e.target.value)}/>
                     </Form.Group>
-                    <Form.Group className="mb-3" controlId="exampleForm.ControlInput">
+                    <Form.Group className="mb-3">
                         <Form.Label>Kelas</Form.Label>
                         <Form.Control type="text" placeholder="Kelas" onChange={(e) => setKelasValue(e.target.value)} />
                     </Form.Group>
@@ -198,19 +198,19 @@ const PageBuatJurnal = () => {
                         <Form.Control type="number" aria-label="Sakit" placeholder="Sakit" onChange={(e) => setSiswaSakitValue(e.target.value)} />
                         <Form.Control type="number" aria-label="Izin" placeholder="Izin" onChange={(e) => setSiswaIzinValue(e.target.value)}/>
                     </InputGroup>
-                    <Form.Group className="mb-3" controlId="exampleForm.ControlInput">
+                    <Form.Group className="mb-3">
                         <Form.Label>Uraian Kegiatan</Form.Label>
                         <Form.Control type="text" placeholder="Uraian Kegiatan" onChange={(e) => setUraianKegiatanValue(e.target.value)}/>
                     </Form.Group>
-                    <Form.Group className="mb-3" controlId="exampleForm.ControlInput">
+                    <Form.Group className="mb-3">
                         <Form.Label>Materi</Form.Label>
                         <Form.Control type="text" placeholder="Materi" onChange={(e) => setMateriValue(e.target.value)}/>
                     </Form.Group>
-                    <Form.Group className="mb-3" controlId="exampleForm.ControlInput">
+                    <Form.Group className="mb-3">
                         <Form.Label>Tujuan Pembelajaran</Form.Label>
                         <Form.Control type="text" placeholder="Tujuan Pembelajaran" onChange={(e) => setTujuanPembelajaranValue(e.target.value)}/>
                     </Form.Group>
-                    <Form.Group className="mb-3" controlId="formFile">
+                    <Form.Group className="mb-3">
                         <Form.Label>Foto Kegiatan</Form.Label>
                         <Form.Control type="file" accept="image/*" onChange={handleFotoKegiatanChange} />
                     </Form.Group>
